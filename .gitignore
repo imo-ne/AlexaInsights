@@ -1,0 +1,24 @@
+# Python
+sentiment-env/
+venv/
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Local data (rebuilt by init_db.py)
+*.db
+
+# Secrets
+.env
+
+# Dev helper
+modify.py
+
+# Generated reports (a sample can go in docs/)
+*.pdf
+!docs/*.pdf
+
+# OS
+Thumbs.db
+Desktop.ini
