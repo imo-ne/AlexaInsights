@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}{{ variation }} - Alexa Insights{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <a href="{{ url_for('index') }}" style="color: var(--text-muted); text-decoration: none;">&larr; Back to Products</a>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 2rem;">
+    <!-- Product Details & Form -->
+    <div style="flex: 1; min-width: 300px;">
+        <div class="glass" style="padding: 2rem; margin-bottom: 2rem;">
+            <!-- Placeholder Image for Product -->
+            <img src="{{ get_image(variation) }}" alt="{{ variation }}" style="width: 100%; height: 200px; object-fit: cover; border-radius: 8px; margin-bottom: 1.5rem;">
+            
+            <h1 style="margin-bottom: 0.5rem; font-size: 2rem;">{{ variation }}</h1>
+            <p style="color: var(--text-muted); margin-bottom: 1.5rem;">
+                Total Reviews: {{ stats['total'] }}
+                {% if session.get('user_id') %}
+                | Positive: {{ stats['pos'] }}
+                {% endif %}
+            </p>
+            
+            {% if not session.get('user_id') %}
+            <hr style="border: none; border-top: 1px solid rgba(255,255,255,0.1); margin-bottom: 1.5rem;">
+            
+            <h3>Leave a Review</h3>
+            <form action="{{ url_for('submit_review') }}" method="POST">
+                <input type="hidden" name="variation" value="{{ variation }}">
+                
+                <div class="form-group">
+                    <label for="rating">Rating (1-5)</label>
+                    <select name="rating" id="rating" required>
+                        <option value="5">5 - Excellent</option>
+                        <option value="4">4 - Good</option>
+                        <option value="3">3 - Average</option>
+                        <option value="2">2 - Poor</option>
+                        <option value="1">1 - Terrible</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="review_text">Your Review</label>
+                    <textarea name="review_text" id="review_text" rows="5" required placeholder="What did you think about this product?"></textarea>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Submit Review</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Reviews List -->
+    <div style="flex: 2; min-width: 400px;">
+        <h2 style="margin-bottom: 1.5rem;">Recent Reviews</h2>
+        {% if reviews %}
+            {% for review in reviews %}
+                <div class="review-item {% if session.get('user_id') %}{% if review['predicted_sentiment'] == 1 %}positive{% else %}negative{% endif %}{% endif %}">
+                    <div class="review-header">
+                        <span>
+                            {% for i in range(review['rating']) %}★{% endfor %}
+                            {% for i in range(5 - review['rating']) %}☆{% endfor %}
+                        </span>
+                        <span>{{ review['date'] }}</span>
+                    </div>
+                    <p style="margin: 0; line-height: 1.6;">{{ review['verified_reviews'] }}</p>
+                    
+                    {% if session.get('user_id') %}
+                    <div style="margin-top: 0.75rem; font-size: 0.8rem; font-weight: 600;">
+                        {% if review['predicted_sentiment'] == 1 %}
+                            <span style="color: var(--success);">AI Analysis: Positive</span>
+                        {% else %}
+                            <span style="color: var(--danger);">AI Analysis: Negative</span>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="glass" style="padding: 2rem; text-align: center;">
+                <p style="color: var(--text-muted); margin: 0;">No reviews yet for this product. Be the first to leave one!</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
