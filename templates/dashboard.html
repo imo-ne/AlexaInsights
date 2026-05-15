@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Alexa Insights{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 3rem;">
+    <h1>Owner Dashboard</h1>
+    <p style="color: var(--text-muted);">Welcome back, {{ session.get('username') }}!</p>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; margin-bottom: 3rem;">
+    <div class="glass" style="padding: 2rem; text-align: center;">
+        <h3 style="color: var(--text-muted); font-size: 1rem; text-transform: uppercase; letter-spacing: 1px;">Total Reviews</h3>
+        <p style="font-size: 3rem; font-weight: 700; margin: 0.5rem 0; color: var(--text-main);">{{ total_reviews }}</p>
+    </div>
+    
+    <div class="glass" style="padding: 2rem; text-align: center;">
+        <h3 style="color: var(--text-muted); font-size: 1rem; text-transform: uppercase; letter-spacing: 1px;">Positive Sentiments</h3>
+        <p style="font-size: 3rem; font-weight: 700; margin: 0.5rem 0; color: var(--success);">{{ pos_reviews }}</p>
+    </div>
+    
+    <div class="glass" style="padding: 2rem; text-align: center;">
+        <h3 style="color: var(--text-muted); font-size: 1rem; text-transform: uppercase; letter-spacing: 1px;">Overall Satisfaction</h3>
+        {% set pct = 0 %}
+        {% if total_reviews > 0 %}
+            {% set pct = (pos_reviews / total_reviews * 100) | round(1) %}
+        {% endif %}
+        <p style="font-size: 3rem; font-weight: 700; margin: 0.5rem 0; color: {% if pct >= 80 %}var(--success){% elif pct >= 50 %}#f59e0b{% else %}var(--danger){% endif %};">{{ pct }}%</p>
+    </div>
+</div>
+
+<div class="glass" style="padding: 3rem; text-align: center;">
+    <h2 style="margin-bottom: 1rem;">Generate Comprehensive Report</h2>
+    <p style="color: var(--text-muted); margin-bottom: 2rem; max-width: 600px; margin-left: auto; margin-right: auto;">
+        Download a detailed, business-oriented PDF report containing data visualizations, product KPIs, and actionable insights based on the latest AI sentiment analysis.
+    </p>
+    <a href="{{ url_for('download_report') }}" class="btn btn-primary" style="font-size: 1.1rem; padding: 1rem 2rem;">
+        Generate & Download PDF
+    </a>
+</div>
+{% endblock %}
