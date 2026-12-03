@@ -11,7 +11,7 @@ from datetime import datetime
 import subprocess
 
 app = Flask(__name__)
-app.secret_key = "super_secret_key"
+app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-change-me")
 
 # --- ML Preloading ---
 models_dir = "Models"
